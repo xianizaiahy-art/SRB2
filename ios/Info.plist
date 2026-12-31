@@ -7,9 +7,13 @@
     <key>CFBundleIdentifier</key>
     <string>org.stjr.srb2.ios</string>
     <key>CFBundleName</key>
-    <string>SRB2</string>
+    <string>Sonic Robo Blast 2</string>
     <key>CFBundleDisplayName</key>
-    <string>SRB2 2.2.15</string>
+    <string>Sonic Robo Blast 2</string>
+    <key>CFBundleIconFiles</key>
+    <array>
+        <string>AppIcon60x60</string>
+    </array>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
