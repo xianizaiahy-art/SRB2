@@ -1,0 +1,13 @@
+{
+  "name": "srb2-ios",
+  "version-string": "2.2.15",
+  "dependencies": [
+    "sdl2",
+    "sdl2-mixer",
+    "libpng",
+    "zlib",
+    "curl",
+    "libopenmpt",
+    "game-music-emu"
+  ]
+}
