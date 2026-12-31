@@ -1,0 +1,111 @@
+name: Build SRB2 2.2.15 iOS IPA
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout Official SRB2 2.2.15 Source
+        uses: actions/checkout@v4
+        with:
+          repository: STJr/SRB2
+          ref: SRB2_release_2.2.15
+
+      - name: Checkout iOS Build Files from Fork
+        uses: actions/checkout@v4
+        with:
+          path: ios-overlay
+
+      - name: Copy iOS Overlay & Patch CMake
+        run: |
+          cp -R ios-overlay/ios ./ios
+          cp ios-overlay/ios/vcpkg.json ./vcpkg.json
+
+          cat << 'EOF' >> src/CMakeLists.txt
+
+          # --- iOS Bundle & Framework Overrides ---
+          if(IOS)
+            target_sources(SRB2SDL2 PRIVATE ${CMAKE_SOURCE_DIR}/ios/ios_entry.m)
+            set_target_properties(SRB2SDL2 PROPERTIES
+              OUTPUT_NAME "SRB2"
+              MACOSX_BUNDLE TRUE
+              MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/ios/Info.plist"
+            )
+            target_link_libraries(SRB2SDL2 PRIVATE
+              "-framework UIKit"
+              "-framework Foundation"
+              "-framework CoreGraphics"
+              "-framework CoreMotion"
+              "-framework GameController"
+              "-framework AudioToolbox"
+              "-framework AVFoundation"
+              "-framework Metal"
+              "-framework QuartzCore"
+            )
+          endif()
+          EOF
+
+      - name: Setup vcpkg (arm64-ios)
+        uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgGitCommitId: '2024.12.16'
+          vcpkgTriplet: 'arm64-ios'
+
+      - name: Download Official SRB2 2.2.15 Assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p srb2_assets
+          gh release download SRB2_release_2.2.15 --repo STJr/SRB2 --pattern "*Full*.zip" -O srb2-data.zip
+          unzip -j srb2-data.zip "*.pk3" "*.dta" -d srb2_assets/
+
+      - name: Configure CMake for iOS
+        run: |
+          cmake -B build-ios -G Xcode \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
+            -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
+            -DVCPKG_TARGET_TRIPLET=arm64-ios \
+            -DSRB2_CONFIG_HAVE_OPENGL=OFF \
+            -DSRB2_CONFIG_ENABLE_WEBM_MOVIES=OFF \
+            -DSRB2_CONFIG_HAVE_DISCORDRPC=OFF \
+            -DSRB2_CONFIG_USE_GME=ON \
+            -DSRB2_CONFIG_USE_OPENMPT=ON
+
+      - name: Compile Unsigned iOS Binary
+        run: |
+          xcodebuild -project build-ios/SRB2.xcodeproj \
+            -target SRB2SDL2 \
+            -configuration Release \
+            -sdk iphoneos \
+            ARCHS=arm64 \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package IPA with Game Assets & Custom Icon
+        run: |
+          mkdir -p Payload
+          APP_DIR=$(find build-ios -name "SRB2.app" -type d | head -n 1)
+          cp -R "$APP_DIR" Payload/SRB2.app
+          cp srb2_assets/* Payload/SRB2.app/
+
+          sips -s format png -z 120 120 ios/IMG_4718.jpeg --out Payload/SRB2.app/AppIcon60x60@2x.png
+          sips -s format png -z 180 180 ios/IMG_4718.jpeg --out Payload/SRB2.app/AppIcon60x60@3x.png
+          sips -s format png -z 1024 1024 ios/IMG_4718.jpeg --out Payload/SRB2.app/AppIcon1024x1024.png
+
+          zip -r Sonic-Robo-Blast-2-2.2.15-iOS.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sonic-Robo-Blast-2-2.2.15-iOS
+          path: Sonic-Robo-Blast-2-2.2.15-iOS.ipa
