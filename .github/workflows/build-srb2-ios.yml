@@ -29,12 +29,16 @@ jobs:
           mkdir -p thirdparty/src
           gh release download release-2.30.11 --repo libsdl-org/SDL --pattern "SDL2-2.30.11.dmg" -O SDL2.dmg
           hdiutil attach SDL2.dmg -mountpoint /Volumes/SDL2
-          cp -R /Volumes/SDL2/SDL2.xcframework thirdparty/
+          ls -la /Volumes/SDL2
+          SDL2_FOUND=$(find /Volumes/SDL2 -maxdepth 3 -name "SDL2.xcframework" -type d | head -n 1)
+          cp -R "$SDL2_FOUND" thirdparty/SDL2.xcframework
           hdiutil detach /Volumes/SDL2
 
           gh release download release-2.8.0 --repo libsdl-org/SDL_mixer --pattern "SDL2_mixer-2.8.0.dmg" -O SDL2_mixer.dmg
           hdiutil attach SDL2_mixer.dmg -mountpoint /Volumes/SDL2_mixer
-          cp -R /Volumes/SDL2_mixer/SDL2_mixer.xcframework thirdparty/
+          ls -la /Volumes/SDL2_mixer
+          MIXER_FOUND=$(find /Volumes/SDL2_mixer -maxdepth 3 -name "SDL2_mixer.xcframework" -type d | head -n 1)
+          cp -R "$MIXER_FOUND" thirdparty/SDL2_mixer.xcframework
           hdiutil detach /Volumes/SDL2_mixer
 
           gh release download v1.3.1 --repo madler/zlib --pattern "zlib-1.3.1.tar.gz" -O zlib.tar.gz
