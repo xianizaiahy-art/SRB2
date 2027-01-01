@@ -173,6 +173,7 @@ jobs:
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DSRB2_CONFIG_ERRORMODE=OFF \
             -DSRB2_CONFIG_HAVE_OPENGL=OFF \
             -DSRB2_CONFIG_ENABLE_WEBM_MOVIES=OFF \
             -DSRB2_CONFIG_HAVE_DISCORDRPC=OFF \
@@ -182,6 +183,7 @@ jobs:
 
       - name: Compile Unsigned iOS Binary
         run: |
+          set -o pipefail
           xcodebuild -project build-ios/SRB2.xcodeproj \
             -target SRB2SDL2 \
             -configuration Release \
@@ -190,7 +192,11 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
-            build
+            build | tee build.log || {
+              echo "=== COMPILER ERRORS ==="
+              grep -E "error:|Undefined symbols" build.log | tail -n 30
+              exit 1
+            }
 
       - name: Package IPA with Game Assets & Custom Icon
         run: |
@@ -210,3 +216,4 @@ jobs:
         with:
           name: Sonic-Robo-Blast-2-2.2.15-iOS
           path: Sonic-Robo-Blast-2-2.2.15-iOS.ipa
+
