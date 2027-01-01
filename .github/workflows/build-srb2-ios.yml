@@ -107,6 +107,9 @@ jobs:
           include(${CMAKE_SOURCE_DIR}/ios_deps.cmake)\
           ' CMakeLists.txt
 
+          # Bypass required CURL lookup in root CMakeLists.txt
+          sed -i '' 's/find_package(CURL/# find_package(CURL/g' CMakeLists.txt
+
           cat << 'EOF' >> src/CMakeLists.txt
 
           if(IOS)
