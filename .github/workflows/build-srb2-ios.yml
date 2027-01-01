@@ -82,8 +82,12 @@ jobs:
           set(SDL_OPENGLES OFF CACHE BOOL "" FORCE)
           set(SDL_OPENGL OFF CACHE BOOL "" FORCE)
           add_subdirectory(${CMAKE_SOURCE_DIR}/thirdparty/src/SDL2 ${CMAKE_BINARY_DIR}/sdl2-build)
+          set(SDL2_FOUND TRUE CACHE BOOL "" FORCE)
           set(SDL2_INCLUDE_DIRS "${CMAKE_SOURCE_DIR}/thirdparty/src/SDL2/include" CACHE PATH "" FORCE)
           set(SDL2_LIBRARIES SDL2-static SDL2main CACHE STRING "" FORCE)
+          if(NOT TARGET SDL2::SDL2)
+            add_library(SDL2::SDL2 ALIAS SDL2-static)
+          endif()
 
           # 4. SDL2_mixer (static iOS build with built-in OGG/MP3/WAV)
           set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
@@ -99,6 +103,7 @@ jobs:
           set(SDL2MIXER_MP3 ON CACHE BOOL "" FORCE)
           set(SDL2MIXER_MP3_DRMP3 ON CACHE BOOL "" FORCE)
           add_subdirectory(${CMAKE_SOURCE_DIR}/thirdparty/src/SDL2_mixer ${CMAKE_BINARY_DIR}/sdl2-mixer-build)
+          set(SDL2_mixer_FOUND TRUE CACHE BOOL "" FORCE)
           set(SDL2_MIXER_INCLUDE_DIRS "${CMAKE_SOURCE_DIR}/thirdparty/src/SDL2_mixer/include" CACHE PATH "" FORCE)
           set(SDL2_MIXER_LIBRARIES SDL2_mixer CACHE STRING "" FORCE)
           EOF
@@ -107,8 +112,9 @@ jobs:
           include(${CMAKE_SOURCE_DIR}/ios_deps.cmake)\
           ' CMakeLists.txt
 
-          # Bypass required CURL lookup in root CMakeLists.txt
+          # Bypass external find_package lookups for inline dependencies
           sed -i '' 's/find_package(CURL/# find_package(CURL/g' CMakeLists.txt
+          sed -i '' 's/find_package(SDL2/# find_package(SDL2/g' src/sdl/CMakeLists.txt
 
           cat << 'EOF' >> src/CMakeLists.txt
 
