@@ -9,7 +9,7 @@ concurrency:
 
 jobs:
   build-ios:
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - name: Checkout Official SRB2 2.2.15 Source
         uses: actions/checkout@v4
@@ -54,7 +54,6 @@ jobs:
       - name: Setup vcpkg (arm64-ios)
         uses: lukka/run-vcpkg@v11
         with:
-          vcpkgGitCommitId: '2024.12.16'
           vcpkgTriplet: 'arm64-ios'
 
       - name: Download Official SRB2 2.2.15 Assets
