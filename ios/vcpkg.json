@@ -1,6 +1,7 @@
 {
   "name": "srb2-ios",
   "version-string": "2.2.15",
+  "builtin-baseline": "4bee3f5aae7aefbc129ca81c33d6a062b02fcf3b",
   "dependencies": [
     "sdl2",
     "sdl2-mixer",
