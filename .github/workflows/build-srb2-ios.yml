@@ -121,8 +121,9 @@ jobs:
               open(path, "w").write(txt)
           '
 
-          # Stub Online() when CURL is disabled
+          # Patch iOS-incompatible headers/functions in SRB2 source
           echo 'int Online(void) { return 0; }' >> src/netcode/mserv.c
+          sed -i '' 's/#include <nlist.h>/\/\/ #include <nlist.h>/g' src/sdl/i_system.c
 
           cat << 'EOF' >> src/CMakeLists.txt
 
