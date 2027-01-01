@@ -9,7 +9,7 @@ concurrency:
 
 jobs:
   build-ios:
-    runs-on: xcode-27
+    runs-on: macos-15
     steps:
       - name: Checkout Official SRB2 2.2.15 Source
         uses: actions/checkout@v4
