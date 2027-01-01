@@ -112,9 +112,10 @@ jobs:
           include(${CMAKE_SOURCE_DIR}/ios_deps.cmake)\
           ' CMakeLists.txt
 
-          # Bypass external find_package lookups for inline dependencies
+          # Bypass external find_package and bundle install rules not needed for iOS
           sed -i '' 's/find_package(CURL/# find_package(CURL/g' CMakeLists.txt
           sed -i '' 's/find_package(SDL2/# find_package(SDL2/g' src/sdl/CMakeLists.txt
+          sed -i '' 's/install(TARGETS SRB2SDL2/# install(TARGETS SRB2SDL2/g' src/sdl/CMakeLists.txt
 
           cat << 'EOF' >> src/CMakeLists.txt
 
@@ -201,3 +202,4 @@ jobs:
         with:
           name: Sonic-Robo-Blast-2-2.2.15-iOS
           path: Sonic-Robo-Blast-2-2.2.15-iOS.ipa
+
