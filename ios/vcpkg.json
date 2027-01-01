@@ -4,9 +4,11 @@
   "builtin-baseline": "4bee3f5aae7aefbc129ca81c33d6a062b02fcf3b",
   "dependencies": [
     "sdl2",
-    "sdl2-mixer",
+    {
+      "name": "sdl2-mixer",
+      "default-features": false
+    },
     "libpng",
-    "zlib",
-    "libopenmpt"
+    "zlib"
   ]
 }
