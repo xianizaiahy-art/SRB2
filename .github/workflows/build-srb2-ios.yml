@@ -76,8 +76,13 @@ jobs:
             -DSRB2_CONFIG_HAVE_OPENGL=OFF \
             -DSRB2_CONFIG_ENABLE_WEBM_MOVIES=OFF \
             -DSRB2_CONFIG_HAVE_DISCORDRPC=OFF \
+            -DSRB2_CONFIG_USE_CURL=OFF \
             -DSRB2_CONFIG_USE_GME=ON \
-            -DSRB2_CONFIG_USE_OPENMPT=ON
+            -DSRB2_CONFIG_USE_OPENMPT=ON || {
+              echo "=== VCPKG MANIFEST LOG ==="
+              cat build-ios/vcpkg-manifest-install.log || true
+              exit 1
+            }
 
       - name: Compile Unsigned iOS Binary
         run: |
