@@ -58,13 +58,11 @@ jobs:
           cat << 'EOF' > ios_deps.cmake
           set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING "" FORCE)
 
-          # 1. zlib
           set(ZLIB_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
           add_subdirectory(${CMAKE_SOURCE_DIR}/thirdparty/src/zlib ${CMAKE_BINARY_DIR}/zlib-build)
           set(ZLIB_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/thirdparty/src/zlib;${CMAKE_BINARY_DIR}/zlib-build" CACHE PATH "" FORCE)
           set(ZLIB_LIBRARY zlibstatic CACHE STRING "" FORCE)
 
-          # 2. libpng
           set(PNG_SHARED OFF CACHE BOOL "" FORCE)
           set(PNG_STATIC ON CACHE BOOL "" FORCE)
           set(PNG_TESTS OFF CACHE BOOL "" FORCE)
@@ -75,7 +73,6 @@ jobs:
           set(PNG_PNG_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/thirdparty/src/libpng;${CMAKE_BINARY_DIR}/libpng-build" CACHE PATH "" FORCE)
           set(PNG_LIBRARY png_static CACHE STRING "" FORCE)
 
-          # 3. SDL2 (static iOS build)
           set(SDL_SHARED OFF CACHE BOOL "" FORCE)
           set(SDL_STATIC ON CACHE BOOL "" FORCE)
           set(SDL_TEST OFF CACHE BOOL "" FORCE)
@@ -89,7 +86,6 @@ jobs:
             add_library(SDL2::SDL2 ALIAS SDL2-static)
           endif()
 
-          # 4. SDL2_mixer (static iOS build with built-in OGG/MP3/WAV)
           set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
           set(SDL2MIXER_VENDORED OFF CACHE BOOL "" FORCE)
           set(SDL2MIXER_SAMPLES OFF CACHE BOOL "" FORCE)
@@ -112,12 +108,12 @@ jobs:
           include(${CMAKE_SOURCE_DIR}/ios_deps.cmake)\
           ' CMakeLists.txt
 
-          # Remove multi-line find_package and install(TARGETS SRB2SDL2 ...) blocks cleanly
           python3 -c '
           import re
           for path, patterns in [
               ("CMakeLists.txt", [r"find_package\(CURL[^)]*\)"]),
-              ("src/sdl/CMakeLists.txt", [r"find_package\(SDL2[^)]*\)", r"install\(TARGETS SRB2SDL2[^)]*\)"])
+              ("src/sdl/CMakeLists.txt", [r"find_package\(SDL2[^)]*\)", r"install\(TARGETS SRB2SDL2[^)]*\)", r"add_subdirectory\(\.\./hardware\)"]),
+              ("src/CMakeLists.txt", [r"add_subdirectory\(hardware\)", r"HWRENDER"])
           ]:
               txt = open(path).read()
               for pat in patterns:
@@ -174,6 +170,7 @@ jobs:
             -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DSRB2_CONFIG_ERRORMODE=OFF \
+            -DSRB2_CONFIG_HWRENDER=OFF \
             -DSRB2_CONFIG_HAVE_OPENGL=OFF \
             -DSRB2_CONFIG_ENABLE_WEBM_MOVIES=OFF \
             -DSRB2_CONFIG_HAVE_DISCORDRPC=OFF \
@@ -216,4 +213,3 @@ jobs:
         with:
           name: Sonic-Robo-Blast-2-2.2.15-iOS
           path: Sonic-Robo-Blast-2-2.2.15-iOS.ipa
-
