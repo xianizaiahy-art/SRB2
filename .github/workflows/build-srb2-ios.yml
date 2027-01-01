@@ -63,7 +63,7 @@ jobs:
         run: |
           mkdir -p srb2_assets
           gh release download SRB2_release_2.2.15 --repo STJr/SRB2 --pattern "*Full*.zip" -O srb2-data.zip
-          unzip -j srb2-data.zip "*.pk3" "*.dta" -d srb2_assets/
+          unzip -j srb2-data.zip "*.pk3" -d srb2_assets/
 
       - name: Configure CMake for iOS
         run: |
