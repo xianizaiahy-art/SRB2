@@ -54,6 +54,7 @@ jobs:
       - name: Setup vcpkg (arm64-ios)
         uses: lukka/run-vcpkg@v11
         with:
+          vcpkgGitCommitId: '4bee3f5aae7aefbc129ca81c33d6a062b02fcf3b'
           vcpkgTriplet: 'arm64-ios'
 
       - name: Download Official SRB2 2.2.15 Assets
