@@ -22,13 +22,33 @@ jobs:
         with:
           path: ios-overlay
 
-      - name: Clone SDL2, SDL2_mixer, zlib & libpng Sources
-        run: |
-          mkdir -p thirdparty/src
-          git clone --depth 1 --branch release-2.30.11 https://github.com thirdparty/src/SDL2
-          git clone --depth 1 --branch release-2.8.0 https://github.com thirdparty/src/SDL2_mixer
-          git clone --depth 1 --branch v1.3.1 https://github.com thirdparty/src/zlib
-          git clone --depth 1 --branch v1.6.44 https://github.com thirdparty/src/libpng
+      - name: Checkout SDL2 Source
+        uses: actions/checkout@v4
+        with:
+          repository: libsdl-org/SDL
+          ref: release-2.30.11
+          path: thirdparty/src/SDL2
+
+      - name: Checkout SDL2_mixer Source
+        uses: actions/checkout@v4
+        with:
+          repository: libsdl-org/SDL_mixer
+          ref: release-2.8.0
+          path: thirdparty/src/SDL2_mixer
+
+      - name: Checkout zlib Source
+        uses: actions/checkout@v4
+        with:
+          repository: madler/zlib
+          ref: v1.3.1
+          path: thirdparty/src/zlib
+
+      - name: Checkout libpng Source
+        uses: actions/checkout@v4
+        with:
+          repository: pnggroup/libpng
+          ref: v1.6.44
+          path: thirdparty/src/libpng
 
       - name: Configure iOS Build & Patch CMake
         run: |
