@@ -55,9 +55,59 @@ jobs:
           cp -R ios-overlay/ios ./ios
           rm -f vcpkg.json
 
+          mkdir -p thirdparty/dummy_curl/curl
+          cat << 'EOF' > thirdparty/dummy_curl/curl/curl.h
+          #pragma once
+          #include <stddef.h>
+          typedef void CURL;
+          typedef void CURLM;
+          typedef int CURLcode;
+          typedef int CURLMcode;
+          typedef long curl_off_t;
+          #define CURLE_OK 0
+          #define CURLM_OK 0
+          #define CURL_GLOBAL_DEFAULT 0
+          #define CURLPROTO_HTTP 1
+          #define CURLPROTO_HTTPS 2
+          #define CURLOPT_URL 1
+          #define CURLOPT_PROTOCOLS 2
+          #define CURLOPT_PROTOCOLS_STR 3
+          #define CURLOPT_USERAGENT 4
+          #define CURLOPT_USERPWD 5
+          #define CURLOPT_FOLLOWLOCATION 6
+          #define CURLOPT_FAILONERROR 7
+          #define CURLOPT_WRITEDATA 8
+          #define CURLOPT_WRITEFUNCTION 9
+          #define CURLOPT_NOPROGRESS 10
+          #define CURLOPT_XFERINFOFUNCTION 11
+          #define CURLOPT_XFERINFODATA 12
+          #define CURLOPT_ERRORBUFFER 13
+          #define CURLOPT_TIMEOUT 14
+          #define CURLOPT_CONNECTTIMEOUT 15
+          #define CURLOPT_LOW_SPEED_LIMIT 16
+          #define CURLOPT_LOW_SPEED_TIME 17
+          #define CURLOPT_MAXREDIRS 18
+          #define CURLINFO_RESPONSE_CODE 1
+          #define CURLMSG_DONE 1
+          struct CURLMsg { int msg; CURL *easy_handle; union { void *whatever; CURLcode result; } data; };
+          typedef struct CURLMsg CURLMsg;
+          static inline CURLcode curl_global_init(long f) { (void)f; return 0; }
+          static inline void curl_global_cleanup(void) {}
+          static inline CURL *curl_easy_init(void) { return NULL; }
+          static inline void curl_easy_cleanup(CURL *c) { (void)c; }
+          static inline CURLcode curl_easy_setopt(CURL *c, int opt, ...) { (void)c; (void)opt; return 0; }
+          static inline CURLcode curl_easy_getinfo(CURL *c, int info, ...) { (void)c; (void)info; return 0; }
+          static inline const char *curl_easy_strerror(CURLcode e) { (void)e; return "CURL disabled"; }
+          static inline CURLM *curl_multi_init(void) { return NULL; }
+          static inline CURLMcode curl_multi_cleanup(CURLM *m) { (void)m; return 0; }
+          static inline CURLMcode curl_multi_add_handle(CURLM *m, CURL *c) { (void)m; (void)c; return 0; }
+          static inline CURLMcode curl_multi_remove_handle(CURLM *m, CURL *c) { (void)m; (void)c; return 0; }
+          static inline CURLMcode curl_multi_perform(CURLM *m, int *r) { (void)m; if (r) *r = 0; return 0; }
+          static inline CURLMsg *curl_multi_info_read(CURLM *m, int *q) { (void)m; if (q) *q = 0; return NULL; }
+          EOF
+
           cat << 'EOF' > ios_deps.cmake
           set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING "" FORCE)
-
           set(ZLIB_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
           add_subdirectory(${CMAKE_SOURCE_DIR}/thirdparty/src/zlib ${CMAKE_BINARY_DIR}/zlib-build)
           set(ZLIB_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/thirdparty/src/zlib;${CMAKE_BINARY_DIR}/zlib-build" CACHE PATH "" FORCE)
@@ -121,7 +171,6 @@ jobs:
               open(path, "w").write(txt)
           '
 
-          # Patch iOS-incompatible headers/functions in SRB2 source
           echo 'int Online(void) { return 0; }' >> src/netcode/mserv.c
           sed -i '' 's/#include <nlist.h>/\/\/ #include <nlist.h>/g' src/sdl/i_system.c
 
@@ -135,6 +184,7 @@ jobs:
               MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/ios/Info.plist"
             )
             target_include_directories(SRB2SDL2 PRIVATE
+              "${CMAKE_SOURCE_DIR}/thirdparty/dummy_curl"
               "${CMAKE_SOURCE_DIR}/thirdparty/src/SDL2/include"
               "${CMAKE_SOURCE_DIR}/thirdparty/src/SDL2_mixer/include"
             )
@@ -173,7 +223,7 @@ jobs:
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
-            -DCMAKE_C_FLAGS="-Wno-implicit-function-declaration" \
+            -DCMAKE_C_FLAGS="-Wno-implicit-function-declaration -I${GITHUB_WORKSPACE}/thirdparty/dummy_curl" \
             -DSRB2_CONFIG_ERRORMODE=OFF \
             -DSRB2_CONFIG_HWRENDER=OFF \
             -DSRB2_CONFIG_HAVE_OPENGL=OFF \
