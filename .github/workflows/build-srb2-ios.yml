@@ -121,6 +121,9 @@ jobs:
               open(path, "w").write(txt)
           '
 
+          # Stub Online() when CURL is disabled
+          echo 'int Online(void) { return 0; }' >> src/netcode/mserv.c
+
           cat << 'EOF' >> src/CMakeLists.txt
 
           if(IOS)
@@ -169,6 +172,7 @@ jobs:
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DCMAKE_C_FLAGS="-Wno-implicit-function-declaration" \
             -DSRB2_CONFIG_ERRORMODE=OFF \
             -DSRB2_CONFIG_HWRENDER=OFF \
             -DSRB2_CONFIG_HAVE_OPENGL=OFF \
