@@ -7,7 +7,6 @@
     "sdl2-mixer",
     "libpng",
     "zlib",
-    "curl",
     "libopenmpt",
     "game-music-emu"
   ]
