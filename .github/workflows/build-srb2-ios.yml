@@ -66,6 +66,8 @@ jobs:
           unzip -j srb2-data.zip "*.pk3" -d srb2_assets/
 
       - name: Configure CMake for iOS
+        env:
+          VCPKG_BINARY_SOURCES: clear
         run: |
           cmake -B build-ios -G Xcode \
             -DCMAKE_SYSTEM_NAME=iOS \
